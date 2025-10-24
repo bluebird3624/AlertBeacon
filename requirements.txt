@@ -1,0 +1,7 @@
+# Required packages for AlertBeacon
+# yaml parsing
+PyYAML
+# async HTTP client
+aiohttp
+
+# Optional: pin versions if needed, e.g. PyYAML==6.0, aiohttp==3.8.4

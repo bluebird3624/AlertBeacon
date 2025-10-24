@@ -1,0 +1,18 @@
+[Unit]
+Description=AlertBeacon monitoring service
+After=network.target
+
+[Service]
+Type=simple
+User=alertbeacon          # change to the user that should run the service
+WorkingDirectory=/opt/alertbeacon    # change to the project directory
+ExecStart=/opt/alertbeacon/scripts/run_alertbeacon.sh  # path to wrapper script inside project
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=alertbeacon
+
+[Install]
+WantedBy=multi-user.target

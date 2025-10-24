@@ -1,0 +1,76 @@
+# Sample configuration file for AlertBeacon (moved to config/)
+#
+# This file documents every configuration option the application reads in `main.py`.
+# Edit values (endpoints, credentials, email addresses) before deploying. Do NOT commit
+# real passwords or secrets to a public repository. Use a secrets manager or environment
+# variables in production.
+
+# Global list of recipient email addresses that will be used when a server has no
+# `notify_emails` defined. Type: sequence of strings (email addresses). Optional.
+global_notify_emails:
+  - ops@example.com
+  - alerts@example.com
+
+# Global notification methods. The application currently supports an `email` method.
+# If a server provides its own `notification_methods`, that will override the global
+# setting for that server. Type: mapping. Optional but recommended if you want email
+# notifications.
+global_notification_methods:
+  # Email notification configuration. Replace with your SMTP server details.
+  # Required fields for email notifier:
+  #   smtp_server: hostname or IP of SMTP server
+  #   smtp_port: numeric port (usually 587 for STARTTLS)
+  #   smtp_username: login username (used as the message From header)
+  #   smtp_password: login password
+  email:
+    smtp_server: smtp.example.com
+    smtp_port: 587
+    smtp_username: alertbot@example.com
+    smtp_password: CHANGEME
+
+# Servers to poll for alerts. This is a sequence of mappings. Each server mapping
+# supports the keys described below. At minimum each server should have `name`,
+# `endpoint`, `username`, and `password` so the script can authenticate and poll.
+servers:
+  - name: "Production Kibana"
+    # The HTTP(S) endpoint the script will POST to. This should be the Elastic/Kibana
+    # endpoint that returns alerts in the expected JSON format. Type: string (URL).
+    endpoint: "https://kibana.prod.example.com/api/alerts/search"
+
+    # Credentials used for BasicAuth when polling the endpoint. Type: strings.
+    username: kibana_api_user
+    password: supersecretpassword
+
+    # Optional: override recipients for this server. When present, these will be
+    # used instead of `global_notify_emails`. Type: sequence of strings.
+    notify_emails:
+      - prod-team@example.com
+      - oncall@example.com
+
+    # Optional: override notification methods for this server. The format matches
+    # `global_notification_methods` (for example you can provide a different SMTP
+    # server for this server's alerts). If omitted, the global_notification_methods
+    # will be used.
+    notification_methods:
+      email:
+        smtp_server: smtp.prod.example.com
+        smtp_port: 587
+        smtp_username: alerts-prod@example.com
+        smtp_password: CHANGEME
+
+  - name: "Staging Kibana"
+    endpoint: "https://kibana.staging.example.com/api/alerts/search"
+    username: staging_user
+    password: stagingpassword
+    # No notify_emails: will fall back to `global_notify_emails` above.
+    # No notification_methods: will fall back to `global_notification_methods` above.
+
+
+# Optional (not currently consumed by main.py, but useful to document and extend):
+# - poll_interval_seconds: number of seconds between polls when running in a loop.
+#   The current `main.py` polls each server once concurrently and exits. If you
+#   modify the script to poll continuously, set a sensible interval here.
+# - log_file: path to a logfile if you wire logging to file.
+# Example:
+# poll_interval_seconds: 60
+# log_file: /var/log/alertbeacon/alertbeacon.log

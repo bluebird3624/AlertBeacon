@@ -1,0 +1,5 @@
+# Ignore runtime and config files
+sent_alerts.json
+main_v1
+env/
+alertbeacon.yml
