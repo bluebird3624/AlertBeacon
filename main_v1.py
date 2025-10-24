@@ -183,6 +183,7 @@ async def main():
     config = load_config(CONFIG_FILE)
     alert_tracker = ap.AlertTracker(SENT_ALERTS_FILE)
     await alert_tracker.load()
+    
     global_emails = config.get('global_notify_emails', [])
     global_notification_methods = config.get('global_notification_methods', {})
 
