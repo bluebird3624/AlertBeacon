@@ -265,20 +265,49 @@ async def poll_server(server, notification_manager, alert_tracker, session):
     await notification_manager.send_notifications(subject, body, notify_emails, senders)
 
 
+async def poll_servers_continuously(config, alert_tracker, notification_manager, poll_interval):
+    print(f"Starting continuous polling (interval: {poll_interval} seconds)...")
+    try:
+        while True:
+            async with aiohttp.ClientSession() as session:
+                tasks = [
+                    poll_server(server, notification_manager, alert_tracker, session)
+                    for server in config.get('servers', [])
+                ]
+                await asyncio.gather(*tasks)
+            
+            print(f"\nWaiting {poll_interval} seconds before next poll...")
+            try:
+                await asyncio.sleep(poll_interval)
+            except asyncio.CancelledError:
+                print("\nPolling interrupted. Shutting down gracefully...")
+                break
+    except KeyboardInterrupt:
+        print("\nPolling interrupted. Shutting down gracefully...")
+    except Exception as e:
+        print(f"\nUnexpected error during polling: {e}")
+        traceback.print_exc()
+
+
 async def main():
     config = ConfigLoader.load(CONFIG_FILE)
+    
+    # Get poll interval from config or use default (300 seconds = 5 minutes)
+    poll_interval = config.get('poll_interval_seconds', 300)
+    print(f"Poll interval set to {poll_interval} seconds")
 
     alert_tracker = AlertTracker(SENT_ALERTS_FILE)
     await alert_tracker.load()
 
     notification_manager = NotificationManager(config)
 
-    async with aiohttp.ClientSession() as session:
-        tasks = [
-            poll_server(server, notification_manager, alert_tracker, session)
-            for server in config.get('servers', [])
-        ]
-        await asyncio.gather(*tasks)
+    try:
+        await poll_servers_continuously(config, alert_tracker, notification_manager, poll_interval)
+    except KeyboardInterrupt:
+        print("\nApplication interrupted. Goodbye!")
+    except Exception as e:
+        print(f"\nApplication error: {e}")
+        traceback.print_exc()
 
 
 if __name__ == "__main__":
